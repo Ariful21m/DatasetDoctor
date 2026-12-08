@@ -30,7 +30,7 @@ datasetdoctor = "datasetdoctor.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/Ariful21m/DatasetDoctor"
-Demo = "https://huggingface.co/spaces/Islamarif/DatasetDoctor"
+Demo = "https://ariful21m.github.io/DatasetDoctor/"
 
 [tool.setuptools.packages.find]
 where = ["src"]

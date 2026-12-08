@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DatasetDoctor: find leakage and errors in image datasets</title>
+  <meta name="description" content="DatasetDoctor audits image datasets for train/test leakage (including rotated and mirrored copies), duplicates, label conflicts, shortcut risk and GPS metadata, and writes an HTML report, a dataset card and a leak-free manifest.">
+  <meta property="og:title" content="DatasetDoctor">
+  <meta property="og:description" content="Audit an image dataset before you train on it or publish it.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23334155'/%3E%3Cpath d='M18 33l9 9 19-21' stroke='%23fff' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root { --ink:#1f2933; --ink2:#52606d; --line:#e4e7eb; --bg:#f7f8fa; --card:#fff; --accent:#334155; --fail:#b42318; --failbg:#fde2e1; --warn:#8a5a00; --warnbg:#fff1d1; --ok:#24774a; --okbg:#e3f4e8; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+    a { color:#1d4ed8; }
+    .wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+    header { background:linear-gradient(180deg,#e9edf2,var(--bg)); border-bottom:1px solid var(--line); padding:44px 0 28px; }
+    .eyebrow { text-transform:uppercase; letter-spacing:.12em; font-size:12px; font-weight:700; color:var(--accent); margin:0 0 6px; }
+    h1 { font-size:clamp(2rem,4.5vw,2.8rem); margin:0 0 10px; line-height:1.15; }
+    .lede { font-size:1.08rem; color:var(--ink2); max-width:760px; margin:0 0 20px; }
+    .buttons { display:flex; gap:10px; flex-wrap:wrap; }
+    .btn { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:9px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-weight:600; text-decoration:none; }
+    .btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .btn:hover { border-color:var(--accent); }
+    section { padding:34px 0 6px; }
+    h2 { font-size:1.5rem; margin:0 0 6px; }
+    .sub { color:var(--ink2); margin:0 0 18px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+    .card h3 { margin:0 0 6px; font-size:1.05rem; }
+    .card p { margin:0; color:var(--ink2); font-size:15px; }
+    .finding { display:grid; grid-template-columns:62px 1fr; gap:12px; align-items:start; padding:10px 0; border-bottom:1px solid var(--line); }
+    .finding:last-child { border-bottom:0; }
+    .tag { font-size:12px; font-weight:700; text-align:center; border-radius:99px; padding:2px 0; }
+    .tag.fail { background:var(--failbg); color:var(--fail); } .tag.warn { background:var(--warnbg); color:var(--warn); } .tag.ok { background:var(--okbg); color:var(--ok); }
+    .finding b { display:block; }
+    .finding span { color:var(--ink2); font-size:15px; }
+    figure { margin:0; }
+    figure img { width:100%; height:auto; border:1px solid var(--line); border-radius:10px; background:#fff; display:block; }
+    figcaption { font-size:13.5px; color:var(--ink2); margin-top:6px; }
+    ol.steps { padding-left:20px; margin:8px 0 0; }
+    ol.steps li { margin-bottom:6px; }
+    pre { background:#0f172a; color:#e2e8f0; padding:14px 16px; border-radius:10px; overflow-x:auto; font-size:14px; line-height:1.5; margin:10px 0 0; }
+    code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+    .note { background:var(--card); border-left:4px solid var(--accent); padding:12px 16px; border-radius:6px; color:var(--ink2); }
+    footer { border-top:1px solid var(--line); margin-top:36px; padding:20px 0 34px; font-size:14px; color:var(--ink2); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <p class="eyebrow">Open-source dataset audit</p>
+      <h1>DatasetDoctor</h1>
+      <p class="lede">Audit an image dataset before you train on it or publish it. DatasetDoctor finds test images that also appear in the training set, even resized, recompressed, rotated or mirrored, plus duplicates, images filed under two classes, broken files, failed captures, labels that can be guessed from file properties alone, and GPS locations hidden in photo metadata.</p>
+      <div class="buttons">
+        <a class="btn primary" href="demo/report.html">See a real report</a>
+        <a class="btn" href="https://colab.research.google.com/github/Ariful21m/DatasetDoctor/blob/main/examples/DatasetDoctor_Colab.ipynb">Run it on your data in Colab (free)</a>
+        <a class="btn" href="https://github.com/Ariful21m/DatasetDoctor">Source code</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section>
+      <h2>A real audit of a demo dataset</h2>
+      <p class="sub">The demo is a small coin dataset (160 images, 3 classes, train/val/test folders) with problems planted on purpose. This is what DatasetDoctor reported, unedited.</p>
+      <div class="card">
+        <div class="finding"><span class="tag fail">FAIL</span><div><b>Train/test leakage</b><span>8 of 33 test images (24.2%) also appear in train or val. Reported accuracy on these splits is inflated.</span></div></div>
+        <div class="finding"><span class="tag fail">FAIL</span><div><b>Label conflicts</b><span>2 groups of identical or near-identical images carry different labels.</span></div></div>
+        <div class="finding"><span class="tag fail">FAIL</span><div><b>Shortcut risk</b><span>A classifier that sees only width, height, colour mode and format reaches 66% balanced accuracy (33% with shuffled labels). File properties strongly reveal the class.</span></div></div>
+        <div class="finding"><span class="tag fail">FAIL</span><div><b>Unreadable and misnamed files</b><span>2 files cannot be used and 1 has the wrong extension.</span></div></div>
+        <div class="finding"><span class="tag warn">WARN</span><div><b>Duplicates within a split</b><span>4 images (2.5%) are copies of another image in the same split and class.</span></div></div>
+        <div class="finding"><span class="tag warn">WARN</span><div><b>Image quality outliers</b><span>4 images look like failed or unusual captures.</span></div></div>
+        <div class="finding"><span class="tag warn">WARN</span><div><b>Image properties</b><span>Colour and grayscale images are mixed; 3 distinct image sizes.</span></div></div>
+        <div class="finding"><span class="tag warn">WARN</span><div><b>Privacy</b><span>1 image contains GPS coordinates.</span></div></div>
+        <div class="finding"><span class="tag ok">OK</span><div><b>Class balance and split coverage</b><span>Every class is present in every split.</span></div></div>
+      </div>
+      <p style="margin-top:14px"><a class="btn primary" href="demo/report.html">Open the full report</a>
+        <a class="btn" href="https://github.com/Ariful21m/DatasetDoctor/blob/main/docs/demo/dataset_card.md">Dataset card it wrote</a></p>
+    </section>
+
+    <section>
+      <h2>Inside the report</h2>
+      <p class="sub">Every finding comes with the evidence: the matching images side by side, the numbers behind it, and how to fix it.</p>
+      <div class="grid">
+        <figure><a href="figures/report_leakage.png"><img src="figures/report_leakage.png" alt="Leakage section of the report: pairs of test and training images that are copies of each other, including a rotated copy" loading="lazy"></a><figcaption>Leaked test images shown next to their training copies, including rotated and recompressed ones.</figcaption></figure>
+        <figure><a href="figures/report_shortcut.png"><img src="figures/report_shortcut.png" alt="Shortcut section of the report showing balanced accuracy from file properties against a shuffled-label baseline" loading="lazy"></a><figcaption>Shortcut check: can the label be guessed from file properties alone?</figcaption></figure>
+        <figure><a href="figures/report_quality.png"><img src="figures/report_quality.png" alt="Image quality section of the report showing blank, dark and blurry images" loading="lazy"></a><figcaption>Failed captures: blank, very dark, low-contrast or blurry images.</figcaption></figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>Audit your own dataset</h2>
+      <p class="sub">Your images stay with you: everything runs in your own Colab session, Kaggle notebook or computer.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Google Colab: no installation</h3>
+          <ol class="steps">
+            <li>Open the <a href="https://colab.research.google.com/github/Ariful21m/DatasetDoctor/blob/main/examples/DatasetDoctor_Colab.ipynb">DatasetDoctor notebook</a>.</li>
+            <li>Choose <i>Runtime → Run all</i>, then upload a zip of your dataset or pick a Google Drive folder.</li>
+            <li>The report appears in the notebook; download it with the leak-free manifest.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>On your computer</h3>
+          <pre><code>pip install git+https://github.com/Ariful21m/DatasetDoctor
+datasetdoctor demo --open
+datasetdoctor audit path/to/dataset --open
+datasetdoctor fix path/to/dataset --out clean_manifest.csv</code></pre>
+        </div>
+        <div class="card">
+          <h3>Kaggle</h3>
+          <p>Attach your dataset, turn Internet on, and paste the four cells from the <a href="https://github.com/Ariful21m/DatasetDoctor/blob/main/examples/kaggle_notebook.md">Kaggle guide</a>.</p>
+        </div>
+      </div>
+      <p class="note" style="margin-top:16px">Folders are read as <code>split/class/image</code>, <code>class/image</code> or from a CSV manifest. Nothing in your dataset is changed: the fix step writes a new manifest that marks which files to drop.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      DatasetDoctor is open source (MIT). Built by <a href="https://ariful21m.github.io">Ariful Islam</a>.
+      Cite it with <a href="https://github.com/Ariful21m/DatasetDoctor/blob/main/CITATION.cff">CITATION.cff</a>. Corrections and issues are welcome on <a href="https://github.com/Ariful21m/DatasetDoctor/issues">GitHub</a>.
+    </div>
+  </footer>
+</body>
+</html>

@@ -11,7 +11,7 @@ version: 0.1.0
 date-released: "2026-12-08"
 license: MIT
 repository-code: "https://github.com/Ariful21m/DatasetDoctor"
-url: "https://huggingface.co/spaces/Islamarif/DatasetDoctor"
+url: "https://ariful21m.github.io/DatasetDoctor/"
 keywords:
   - data quality
   - data leakage

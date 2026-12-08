@@ -5,8 +5,9 @@
 [![tests](https://github.com/Ariful21m/DatasetDoctor/actions/workflows/tests.yml/badge.svg)](https://github.com/Ariful21m/DatasetDoctor/actions/workflows/tests.yml)
 ![python](https://img.shields.io/badge/python-3.9%E2%80%933.13-blue)
 ![license](https://img.shields.io/badge/license-MIT-blue)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ariful21m/DatasetDoctor/blob/main/examples/DatasetDoctor_Colab.ipynb)
 
-**Live demo:** https://huggingface.co/spaces/Islamarif/DatasetDoctor (upload a zip, or click *Try the demo dataset*)
+**Live demo:** [a real report on a demo dataset](https://ariful21m.github.io/DatasetDoctor/) · **Try it on your own data, free and with no installation:** [open the Colab notebook](https://colab.research.google.com/github/Ariful21m/DatasetDoctor/blob/main/examples/DatasetDoctor_Colab.ipynb)
 
 ![Report summary](docs/figures/report_summary.png)
 
@@ -132,9 +133,10 @@ src/datasetdoctor/
   fix.py        clean manifest and group-aware stratified split
   synthetic.py  demo dataset with planted problems and ground truth
   cli.py        datasetdoctor audit | fix | demo
-space/          Hugging Face web app (Gradio)
+space/          Gradio web app (run it with `python space/app.py`, or deploy it as a Hugging Face Space)
+docs/           demo page for GitHub Pages: a real report, screenshots and a dataset card
 tests/          pytest suite
-examples/       Python and notebook examples
+examples/       Python example, Colab notebook and Kaggle guide
 ```
 
 ## Related tools
