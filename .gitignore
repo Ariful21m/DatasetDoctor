@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+datasetdoctor_report/
+datasetdoctor_demo/
+clean_manifest.csv
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
