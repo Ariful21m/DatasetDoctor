@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datasetdoctor"
+version = "0.1.0"
+description = "Audit image datasets for train/test leakage, duplicates, label conflicts, imbalance, quality outliers, shortcut risk and privacy problems."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Ariful Islam", email = "arif122.maa@gmail.com" }]
+keywords = ["dataset", "data quality", "data leakage", "duplicate detection", "computer vision",
+            "medical imaging", "cultural heritage", "reproducibility"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Scientific/Engineering :: Image Processing",
+]
+dependencies = ["numpy>=1.22", "scipy>=1.9", "pillow>=9.1", "matplotlib>=3.5", "scikit-learn>=1.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+app = ["gradio>=4.40"]
+
+[project.scripts]
+datasetdoctor = "datasetdoctor.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Ariful21m/DatasetDoctor"
+Demo = "https://huggingface.co/spaces/Islamarif/DatasetDoctor"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
