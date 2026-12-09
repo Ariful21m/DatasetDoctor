@@ -2,13 +2,21 @@ cff-version: 1.2.0
 message: "If you use DatasetDoctor in your research, please cite it as below."
 title: "DatasetDoctor: auditing image datasets for leakage, duplicates and shortcut risk"
 type: software
+abstract: >-
+  DatasetDoctor audits an image dataset before it is used to train or evaluate a model, or published.
+  It finds test images that also appear in the training set, even when resized, recompressed,
+  recoloured, rotated or mirrored; duplicate images and images filed under two classes; broken files
+  and failed captures; class imbalance; labels that can be predicted from file properties alone
+  (shortcut risk); and GPS locations hidden in photo metadata. It writes an HTML report, a dataset
+  card for papers and a clean, leak-free manifest, without changing the original files.
 authors:
   - family-names: Islam
     given-names: Ariful
     affiliation: "International University of Business Agriculture and Technology (IUBAT)"
     orcid: "https://orcid.org/0009-0003-0981-9522"
 version: 0.1.0
-date-released: "2026-12-08"
+date-released: "2026-12-09"
+doi: "10.5281/zenodo.25012400"
 license: MIT
 repository-code: "https://github.com/Ariful21m/DatasetDoctor"
 url: "https://ariful21m.github.io/DatasetDoctor/"
